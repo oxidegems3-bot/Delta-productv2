@@ -1,0 +1,570 @@
+-- Ключ-система
+local VALID_KEY = "FertiTGK"
+local keyEntered = false
+
+-- Создаем GUI для ввода ключа
+local KeyGui = Instance.new("ScreenGui")
+KeyGui.Name = "KeyGui"
+KeyGui.Parent = game:GetService("CoreGui") or game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+KeyGui.ResetOnSpawn = false
+
+local KeyFrame = Instance.new("Frame")
+KeyFrame.Name = "KeyFrame"
+KeyFrame.Parent = KeyGui
+KeyFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+KeyFrame.BackgroundTransparency = 0.1
+KeyFrame.Position = UDim2.new(0.5, -150, 0.5, -100)
+KeyFrame.Size = UDim2.new(0, 300, 0, 200)
+KeyFrame.Active = true
+KeyFrame.Draggable = true
+
+local KeyCorner = Instance.new("UICorner")
+KeyCorner.CornerRadius = UDim.new(0, 8)
+KeyCorner.Parent = KeyFrame
+
+local KeyTitle = Instance.new("TextLabel")
+KeyTitle.Name = "KeyTitle"
+KeyTitle.Parent = KeyFrame
+KeyTitle.BackgroundColor3 = Color3.fromRGB(252, 186, 3)
+KeyTitle.BackgroundTransparency = 1
+KeyTitle.Position = UDim2.new(0, 0, 0, 10)
+KeyTitle.Size = UDim2.new(1, 0, 0, 30)
+KeyTitle.Font = Enum.Font.SourceSansBold
+KeyTitle.Text = "ВВЕДИТЕ КЛЮЧ"
+KeyTitle.TextColor3 = Color3.fromRGB(252, 186, 3)
+KeyTitle.TextSize = 18
+
+local KeyInput = Instance.new("TextBox")
+KeyInput.Name = "KeyInput"
+KeyInput.Parent = KeyFrame
+KeyInput.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+KeyInput.Position = UDim2.new(0.1, 0, 0.3, 0)
+KeyInput.Size = UDim2.new(0.8, 0, 0, 40)
+KeyInput.Font = Enum.Font.SourceSansSemibold
+KeyInput.PlaceholderText = "Введите ключ..."
+KeyInput.Text = ""
+KeyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyInput.TextSize = 14
+KeyInput.ClearTextOnFocus = false
+
+local KeyCorner2 = Instance.new("UICorner")
+KeyCorner2.CornerRadius = UDim.new(0, 5)
+KeyCorner2.Parent = KeyInput
+
+local KeyButton = Instance.new("TextButton")
+KeyButton.Name = "KeyButton"
+KeyButton.Parent = KeyFrame
+KeyButton.BackgroundColor3 = Color3.fromRGB(252, 186, 3)
+KeyButton.Position = UDim2.new(0.1, 0, 0.55, 0)
+KeyButton.Size = UDim2.new(0.8, 0, 0, 40)
+KeyButton.Font = Enum.Font.SourceSansBold
+KeyButton.Text = "АКТИВИРОВАТЬ"
+KeyButton.TextColor3 = Color3.fromRGB(0, 0, 0)
+KeyButton.TextSize = 14
+
+local KeyCorner3 = Instance.new("UICorner")
+KeyCorner3.CornerRadius = UDim.new(0, 5)
+KeyCorner3.Parent = KeyButton
+
+local KeyStatus = Instance.new("TextLabel")
+KeyStatus.Name = "KeyStatus"
+KeyStatus.Parent = KeyFrame
+KeyStatus.BackgroundTransparency = 1
+KeyStatus.Position = UDim2.new(0, 0, 0.8, 0)
+KeyStatus.Size = UDim2.new(1, 0, 0, 30)
+KeyStatus.Font = Enum.Font.SourceSansSemibold
+KeyStatus.Text = ""
+KeyStatus.TextColor3 = Color3.fromRGB(255, 85, 85)
+KeyStatus.TextSize = 12
+
+-- Функция проверки ключа
+local function checkKey()
+    local enteredKey = KeyInput.Text
+    if enteredKey == VALID_KEY then
+        keyEntered = true
+        KeyGui:Destroy()
+        -- Запускаем основной скрипт
+        loadMainScript()
+    else
+        KeyStatus.Text = "НЕВЕРНЫЙ КЛЮЧ!"
+        KeyStatus.TextColor3 = Color3.fromRGB(255, 85, 85)
+        KeyInput.Text = ""
+        task.wait(2)
+        KeyStatus.Text = ""
+    end
+end
+
+KeyButton.MouseButton1Click:Connect(checkKey)
+KeyInput.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        checkKey()
+    end
+end)
+
+-- Основной скрипт
+function loadMainScript()
+    -- Инициализация интерфейса
+    local ScreenGui = Instance.new("ScreenGui")
+    local MainFrame = Instance.new("Frame")
+    local UICorner = Instance.new("UICorner")
+    local UIListLayout = Instance.new("UIListLayout")
+    local Title = Instance.new("TextLabel")
+    local ToggleAimbot = Instance.new("TextButton")
+    local ToggleESP = Instance.new("TextButton")
+    local ToggleLight = Instance.new("TextButton")
+
+    -- Новые элементы для настройки FOV
+    local FOVControlFrame = Instance.new("Frame")
+    local FOVText = Instance.new("TextLabel")
+    local FOVMinus = Instance.new("TextButton")
+    local FOVPlus = Instance.new("TextButton")
+
+    local CloseButton = Instance.new("TextButton")
+    local OpenButton = Instance.new("TextButton")
+
+    -- Настройки GUI
+    ScreenGui.Name = "Delta_Project_FOV_Adjustable"
+    ScreenGui.Parent = game:GetService("CoreGui") or game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+    ScreenGui.ResetOnSpawn = false
+
+    -- Кнопка развертывания меню
+    OpenButton.Name = "OpenButton"
+    OpenButton.Parent = ScreenGui
+    OpenButton.BackgroundColor3 = Color3.fromRGB(252, 186, 3)
+    OpenButton.Position = UDim2.new(0, 15, 0, 15)
+    OpenButton.Size = UDim2.new(0, 40, 0, 40)
+    OpenButton.Font = Enum.Font.SourceSansBold
+    OpenButton.Text = "MENU"
+    OpenButton.TextColor3 = Color3.fromRGB(0, 0, 0)
+    OpenButton.TextSize = 11
+    OpenButton.Visible = false
+    local opCorner = Instance.new("UICorner")
+    opCorner.CornerRadius = UDim.new(1, 0)
+    opCorner.Parent = OpenButton
+
+    -- Главное окно
+    MainFrame.Name = "MainFrame"
+    MainFrame.Parent = ScreenGui
+    MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+    MainFrame.BackgroundTransparency = 0.1
+    MainFrame.Position = UDim2.new(0.05, 0, 0.2, 0)
+    MainFrame.Size = UDim2.new(0, 160, 0, 240)
+    MainFrame.Active = true
+    MainFrame.Draggable = true
+
+    UICorner.CornerRadius = UDim.new(0, 8)
+    UICorner.Parent = MainFrame
+
+    UIListLayout.Parent = MainFrame
+    UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    UIListLayout.Padding = UDim.new(0, 5)
+    UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+    -- Заголовок
+    Title.Name = "Title"
+    Title.Parent = MainFrame
+    Title.BackgroundColor3 = Color3.fromRGB(252, 186, 3)
+    Title.BackgroundTransparency = 1
+    Title.Size = UDim2.new(1, 0, 0, 30)
+    Title.Font = Enum.Font.SourceSansBold
+    Title.Text = "DELTA FOV v5.2"
+    Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Title.TextSize = 13
+
+    -- Стилизация стандартных кнопок
+    local function styleButton(btn, text, color)
+        btn.Parent = MainFrame
+        btn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+        btn.Size = UDim2.new(0.9, 0, 0, 32)
+        btn.Font = Enum.Font.SourceSansSemibold
+        btn.Text = text
+        btn.TextColor3 = color
+        btn.TextSize = 13
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0, 5)
+        corner.Parent = btn
+    end
+
+    styleButton(ToggleAimbot, "Aimbot + FOV: OFF", Color3.fromRGB(255, 85, 85))
+    styleButton(ToggleESP, "ESP (Name+Dist): OFF", Color3.fromRGB(255, 85, 85))
+    styleButton(ToggleLight, "Light: OFF", Color3.fromRGB(255, 85, 85))
+
+    -- Контейнер для кнопок изменения FOV
+    FOVControlFrame.Name = "FOVControlFrame"
+    FOVControlFrame.Parent = MainFrame
+    FOVControlFrame.BackgroundTransparency = 1
+    FOVControlFrame.Size = UDim2.new(0.9, 0, 0, 32)
+
+    -- Текст с текущим значением FOV
+    FOVText.Name = "FOVText"
+    FOVText.Parent = FOVControlFrame
+    FOVText.BackgroundTransparency = 1
+    FOVText.Position = UDim2.new(0.25, 0, 0, 0)
+    FOVText.Size = UDim2.new(0.5, 0, 1, 0)
+    FOVText.Font = Enum.Font.SourceSansSemibold
+    FOVText.Text = "FOV: 150"
+    FOVText.TextColor3 = Color3.fromRGB(255, 255, 255)
+    FOVText.TextSize = 13
+
+    -- Функция для стилизации мелких кнопок + и -
+    local function styleMinButton(btn, text, xPos)
+        btn.Parent = FOVControlFrame
+        btn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        btn.Position = UDim2.new(xPos, 0, 0, 0)
+        btn.Size = UDim2.new(0, 32, 1, 0)
+        btn.Font = Enum.Font.SourceSansBold
+        btn.Text = text
+        btn.TextColor3 = Color3.fromRGB(252, 186, 3)
+        btn.TextSize = 16
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0, 4)
+        corner.Parent = btn
+    end
+
+    styleMinButton(FOVMinus, "-", 0)
+    styleMinButton(FOVPlus, "+", 0.75)
+
+    styleButton(CloseButton, "Свернуть", Color3.fromRGB(200, 200, 200))
+
+    -- Переключение видимости меню
+    CloseButton.MouseButton1Click:Connect(function() MainFrame.Visible = false; OpenButton.Visible = true end)
+    OpenButton.MouseButton1Click:Connect(function() MainFrame.Visible = true; OpenButton.Visible = false end)
+
+    -- Переменные и сервисы окружения
+    local Camera = workspace.CurrentCamera
+    local LocalPlayer = game:GetService("Players").LocalPlayer
+    local RunService = game:GetService("RunService")
+    local Players = game:GetService("Players")
+    local Lighting = game:GetService("Lighting")
+
+    local aimbotActive = false
+    local espActive = false
+    local lightActive = false
+    local fovRadius = 150
+
+    -- Сохраняем оригинальные настройки освещения
+    local originalBrightness = Lighting.Brightness
+    local originalClockTime = Lighting.ClockTime
+    local originalAmbient = Lighting.Ambient
+    local originalOutdoorAmbient = Lighting.OutdoorAmbient
+    local originalFogColor = Lighting.FogColor
+    local originalFogEnd = Lighting.FogEnd
+
+    -- Создание визуального кольца FOV
+    local FOVCircle = Instance.new("Frame")
+    FOVCircle.Name = "FOVCircle"
+    FOVCircle.Parent = ScreenGui
+    FOVCircle.BackgroundTransparency = 1
+    FOVCircle.Size = UDim2.new(0, fovRadius * 2, 0, fovRadius * 2)
+    FOVCircle.Position = UDim2.new(0.5, -fovRadius, 0.5, -fovRadius)
+    FOVCircle.Visible = false
+    FOVCircle.ZIndex = 10
+
+    local FOVCircleBorder = Instance.new("UIStroke")
+    FOVCircleBorder.Name = "FOVCircleBorder"
+    FOVCircleBorder.Parent = FOVCircle
+    FOVCircleBorder.Color = Color3.fromRGB(252, 186, 3)
+    FOVCircleBorder.Thickness = 1.5
+    FOVCircleBorder.Transparency = 0.4
+
+    local FOVCircleCorner = Instance.new("UICorner")
+    FOVCircleCorner.CornerRadius = UDim.new(1, 0)
+    FOVCircleCorner.Parent = FOVCircle
+
+    -- Функция обновления FOV
+    local function updateFOV(value)
+        fovRadius = math.clamp(fovRadius + value, 30, 500)
+        FOVCircle.Size = UDim2.new(0, fovRadius * 2, 0, fovRadius * 2)
+        FOVCircle.Position = UDim2.new(0.5, -fovRadius, 0.5, -fovRadius)
+        FOVText.Text = "FOV: " .. tostring(fovRadius)
+    end
+
+    FOVMinus.MouseButton1Click:Connect(function() updateFOV(-25) end)
+    FOVPlus.MouseButton1Click:Connect(function() updateFOV(25) end)
+
+    -- Функция для получения всех целей
+    local function getTargets()
+        local targets = {}
+        
+        -- Получаем всех игроков
+        for _, player in pairs(Players:GetPlayers()) do
+            if player ~= LocalPlayer and player.Character then
+                local humanoidRootPart = player.Character:FindFirstChild("HumanoidRootPart")
+                local humanoid = player.Character:FindFirstChild("Humanoid")
+                if humanoidRootPart and humanoid and humanoid.Health > 0 then
+                    table.insert(targets, {
+                        model = player.Character,
+                        name = player.Name,
+                        isPlayer = true
+                    })
+                end
+            end
+        end
+        
+        -- Получаем NPC из workspace
+        for _, obj in pairs(workspace:GetChildren()) do
+            if obj:IsA("Model") and obj ~= LocalPlayer.Character then
+                local humanoidRootPart = obj:FindFirstChild("HumanoidRootPart")
+                local humanoid = obj:FindFirstChild("Humanoid")
+                if humanoidRootPart and humanoid and humanoid.Health > 0 then
+                    local isPlayerCharacter = false
+                    for _, player in pairs(Players:GetPlayers()) do
+                        if player.Character == obj then
+                            isPlayerCharacter = true
+                            break
+                        end
+                    end
+                    
+                    if not isPlayerCharacter then
+                        table.insert(targets, {
+                            model = obj,
+                            name = obj.Name,
+                            isPlayer = false
+                        })
+                    end
+                end
+            end
+        end
+        
+        return targets
+    end
+
+    -- Функция создания ESP для цели
+    local function createESP(targetModel, targetName)
+        -- Создаем BillboardGui
+        local billboard = Instance.new("BillboardGui")
+        billboard.Name = "DeltaESP_Billboard"
+        billboard.Parent = targetModel
+        billboard.Size = UDim2.new(0, 200, 0, 60)
+        billboard.StudsOffset = Vector3.new(0, 2.5, 0)
+        billboard.AlwaysOnTop = true
+        billboard.MaxDistance = 1000
+        
+        -- Создаем Frame для текста
+        local frame = Instance.new("Frame")
+        frame.Parent = billboard
+        frame.BackgroundTransparency = 1
+        frame.Size = UDim2.new(1, 0, 1, 0)
+        
+        -- Текст с именем
+        local nameLabel = Instance.new("TextLabel")
+        nameLabel.Name = "NameLabel"
+        nameLabel.Parent = frame
+        nameLabel.BackgroundTransparency = 1
+        nameLabel.Size = UDim2.new(1, 0, 0.5, 0)
+        nameLabel.Position = UDim2.new(0, 0, 0, 0)
+        nameLabel.Font = Enum.Font.SourceSansBold
+        nameLabel.Text = targetName
+        nameLabel.TextColor3 = Color3.fromRGB(252, 186, 3)
+        nameLabel.TextSize = 14
+        nameLabel.TextStrokeTransparency = 0.5
+        
+        -- Текст с дистанцией
+        local distanceLabel = Instance.new("TextLabel")
+        distanceLabel.Name = "DistanceLabel"
+        distanceLabel.Parent = frame
+        distanceLabel.BackgroundTransparency = 1
+        distanceLabel.Size = UDim2.new(1, 0, 0.5, 0)
+        distanceLabel.Position = UDim2.new(0, 0, 0.5, 0)
+        distanceLabel.Font = Enum.Font.SourceSansSemibold
+        distanceLabel.Text = "0 m"
+        distanceLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+        distanceLabel.TextSize = 12
+        distanceLabel.TextStrokeTransparency = 0.5
+        
+        -- Создаем Highlight
+        local highlight = Instance.new("Highlight")
+        highlight.Name = "DeltaESP_Highlight"
+        highlight.Parent = targetModel
+        highlight.FillColor = Color3.fromRGB(255, 50, 50)
+        highlight.FillTransparency = 0.5
+        highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+        highlight.OutlineTransparency = 0.3
+        
+        return billboard, distanceLabel
+    end
+
+    -- Функция очистки ESP
+    local function clearESP()
+        for _, obj in pairs(workspace:GetChildren()) do
+            if obj:IsA("Model") then
+                local billboard = obj:FindFirstChild("DeltaESP_Billboard")
+                if billboard then
+                    billboard:Destroy()
+                end
+                
+                local highlight = obj:FindFirstChild("DeltaESP_Highlight")
+                if highlight then
+                    highlight:Destroy()
+                end
+            end
+        end
+    end
+
+    -- Функция включения освещения
+    local function enableLight()
+        Lighting.Brightness = 2
+        Lighting.ClockTime = 14
+        Lighting.FogEnd = 100000
+        Lighting.GlobalShadows = false
+        Lighting.OutdoorAmbient = Color3.fromRGB(128, 128, 128)
+        Lighting.Ambient = Color3.fromRGB(128, 128, 128)
+        Lighting.FogColor = Color3.fromRGB(255, 255, 255)
+    end
+
+    -- Функция выключения освещения
+    local function disableLight()
+        Lighting.Brightness = originalBrightness
+        Lighting.ClockTime = originalClockTime
+        Lighting.FogEnd = originalFogEnd
+        Lighting.GlobalShadows = true
+        Lighting.OutdoorAmbient = originalOutdoorAmbient
+        Lighting.Ambient = originalAmbient
+        Lighting.FogColor = originalFogColor
+    end
+
+    -- Переключатель Аимбота и FOV
+    ToggleAimbot.MouseButton1Click:Connect(function()
+        aimbotActive = not aimbotActive
+        if aimbotActive then
+            ToggleAimbot.Text = "Aimbot + FOV: ON"
+            ToggleAimbot.TextColor3 = Color3.fromRGB(85, 255, 85)
+            FOVCircle.Visible = true
+        else
+            ToggleAimbot.Text = "Aimbot + FOV: OFF"
+            ToggleAimbot.TextColor3 = Color3.fromRGB(255, 85, 85)
+            FOVCircle.Visible = false
+        end
+    end)
+
+    -- Переключатель ESP
+    ToggleESP.MouseButton1Click:Connect(function()
+        espActive = not espActive
+        if espActive then
+            ToggleESP.Text = "ESP (Name+Dist): ON"
+            ToggleESP.TextColor3 = Color3.fromRGB(85, 255, 85)
+        else
+            ToggleESP.Text = "ESP (Name+Dist): OFF"
+            ToggleESP.TextColor3 = Color3.fromRGB(255, 85, 85)
+            clearESP()
+        end
+    end)
+
+    -- Переключатель освещения
+    ToggleLight.MouseButton1Click:Connect(function()
+        lightActive = not lightActive
+        if lightActive then
+            ToggleLight.Text = "Light: ON"
+            ToggleLight.TextColor3 = Color3.fromRGB(85, 255, 85)
+            enableLight()
+        else
+            ToggleLight.Text = "Light: OFF"
+            ToggleLight.TextColor3 = Color3.fromRGB(255, 85, 85)
+            disableLight()
+        end
+    end)
+
+    -- Основной цикл
+    RunService.RenderStepped:Connect(function()
+        if not Camera then
+            Camera = workspace.CurrentCamera
+            return
+        end
+        
+        -- Аимбот
+        if aimbotActive then
+            local screenSize = Camera.ViewportSize
+            local centerPosition = Vector2.new(screenSize.X / 2, screenSize.Y / 2)
+            local closestTarget = nil
+            local maxDistance = fovRadius
+            local targets = getTargets()
+            
+            for _, targetData in pairs(targets) do
+                local targetModel = targetData.model
+                local targetPart = targetModel:FindFirstChild("Head") or targetModel:FindFirstChild("HumanoidRootPart")
+                if targetPart then
+                    local pos, onScreen = Camera:WorldToViewportPoint(targetPart.Position)
+                    if onScreen and pos.Z > 0 then
+                        local screenPos = Vector2.new(pos.X, pos.Y)
+                        local distance = (screenPos - centerPosition).Magnitude
+                        
+                        if distance < maxDistance then
+                            closestTarget = targetPart
+                            maxDistance = distance
+                        end
+                    end
+                end
+            end
+
+            if closestTarget then
+                Camera.CFrame = CFrame.new(Camera.CFrame.Position, closestTarget.Position)
+            end
+        end
+    end)
+
+    -- Фоновый поток для обновления ESP
+    task.spawn(function()
+        while task.wait(0.1) do
+            if espActive then
+                local targets = getTargets()
+                
+                for _, targetData in pairs(targets) do
+                    local targetModel = targetData.model
+                    
+                    -- Создаем ESP если его нет
+                    if not targetModel:FindFirstChild("DeltaESP_Billboard") then
+                        createESP(targetModel, targetData.name)
+                    end
+                    
+                    -- Обновляем дистанцию
+                    local billboard = targetModel:FindFirstChild("DeltaESP_Billboard")
+                    if billboard then
+                        local distanceLabel = billboard:FindFirstChild("Frame"):FindFirstChild("DistanceLabel")
+                        if distanceLabel then
+                            local distance = 0
+                            local targetPart = targetModel:FindFirstChild("HumanoidRootPart") or targetModel:FindFirstChild("Head")
+                            if targetPart and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                                distance = (targetPart.Position - LocalPlayer.Character.HumanoidRootPart.Position).Magnitude
+                            end
+                            distanceLabel.Text = string.format("%.0f m", distance)
+                        end
+                    end
+                end
+                
+                -- Удаляем ESP для мертвых/невидимых целей
+                for _, obj in pairs(workspace:GetChildren()) do
+                    if obj:IsA("Model") and obj:FindFirstChild("DeltaESP_Billboard") then
+                        local isTarget = false
+                        for _, targetData in pairs(targets) do
+                            if targetData.model == obj then
+                                isTarget = true
+                                break
+                            end
+                        end
+                        
+                        if not isTarget then
+                            local billboard = obj:FindFirstChild("DeltaESP_Billboard")
+                            if billboard then billboard:Destroy() end
+                            
+                            local highlight = obj:FindFirstChild("DeltaESP_Highlight")
+                            if highlight then highlight:Destroy() end
+                        end
+                    end
+                end
+            end
+        end
+    end)
+
+    -- Очистка при выходе
+    LocalPlayer.CharacterRemoving:Connect(function()
+        if espActive then
+            clearESP()
+        end
+        if lightActive then
+            disableLight()
+            lightActive = false
+            ToggleLight.Text = "Light: OFF"
+            ToggleLight.TextColor3 = Color3.fromRGB(255, 85, 85)
+        end
+    end)
+end
